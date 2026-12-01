@@ -11,6 +11,8 @@ The project brings together a custom **U-Net** segmentation model and an **Image
 
 [Read the technical report](reports/BUSI_CAD_Report.pdf)
 
+**My contribution.** I defined the research goals, selected the model architectures, and designed the experiments. I shared the coding work with Houtan Tahanha and implemented the Grad-CAM visualization and Monte Carlo dropout analysis. Houtan also helped run the experiments.
+
 ## Motivation
 
 Segmentation and classification address different aspects of ultrasound image analysis. Segmentation examines *where* a lesion appears, while classification estimates *which category* an image belongs to.
