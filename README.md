@@ -146,7 +146,7 @@ The original execution workflow uses **Google Colab** and the Kaggle API. To run
 4. Confirm that `Dataset_BUSI_with_GT` contains the `benign`, `malignant`, and `normal` directories.
 5. Run the cells in order; a GPU is recommended for training.
 
-Kaggle credentials should remain outside the repository. The current edition preserves historical outputs rather than presenting a newly reproduced run.
+Kaggle credentials should remain outside the repository.
 
 ## Repository structure
 
