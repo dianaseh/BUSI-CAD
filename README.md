@@ -1,11 +1,12 @@
 # BUSI-CAD
+
 ### Breast Ultrasound Segmentation and Classification with Deep Learning
 
 BUSI-CAD investigates two complementary tasks in breast ultrasound analysis: delineating lesions through pixel-level segmentation and classifying images as **benign, malignant, or normal**.
 
 The project brings together a custom **U-Net** segmentation model and an **ImageNet-pretrained ResNet-50** classifier. It covers image preparation, model development, class-weighted training, quantitative evaluation, and exploratory visualization of model predictions.
 
-**Highlights:** 84.10% peak classification validation accuracy on 195 images, with a macro F1 score of 0.8296 at the same epoch.
+**Highlights:** 83.08% peak classification validation accuracy on 195 images, with a macro F1 score of 0.8250 at the same epoch (epoch 27).
 
 [Explore the notebook](notebooks/BUSI-CAD.ipynb)
 
@@ -32,11 +33,11 @@ This project explores both tasks through separate modeling workflows. Its focus 
 
 The project uses the [Breast Ultrasound Images (BUSI) dataset](https://www.kaggle.com/datasets/aryashah2k/breast-ultrasound-images-dataset), containing **780 images** across three categories.
 
-| Class | Images |
-|---|---:|
-| Benign | 437 |
-| Malignant | 210 |
-| Normal | 133 |
+| Class     |  Images |
+|-----------|--------:|
+| Benign    |     437 |
+| Malignant |     210 |
+| Normal    |     133 |
 | **Total** | **780** |
 
 ![BUSI ultrasound examples and corresponding annotation masks](assets/dataset_preview.png)
@@ -47,10 +48,10 @@ Ground-truth masks support the segmentation workflow, while image-level labels s
 
 The experiments use separate image-level splits:
 
-| Task | Training share | Validation share |
-|---|---:|---:|
-| Segmentation | 80% | 20% |
-| Classification | 75% | 25% |
+| Task           | Training share | Validation share |
+|----------------|---------------:|-----------------:|
+| Segmentation   |            80% |              20% |
+| Classification |            75% |              25% |
 
 Classification augmentation is applied after splitting, keeping validation images outside the augmentation process. The dataset is downloaded separately and is not included in this repository.
 
@@ -78,15 +79,15 @@ The classifier uses **ResNet-50 initialized with ImageNet weights**, followed by
 
 The final 12 backbone layers are unfrozen for fine-tuning. Horizontal and vertical flip augmentation produces **1,170 training samples from 585 source images**.
 
-| Training setting | Configuration |
-|---|---|
-| Input size | 224 × 224 |
-| Optimizer | Adam |
-| Learning rate | 0.0005 |
-| Batch size | 32 |
-| Epochs | 50 |
-| Objective | Class-weighted categorical cross-entropy |
-| Checkpoint selection | Highest validation accuracy |
+| Training setting     | Configuration                            |
+|----------------------|------------------------------------------|
+| Input size           | 224 × 224                                |
+| Optimizer            | Adam                                     |
+| Learning rate        | 0.0005                                   |
+| Batch size           | 32                                       |
+| Epochs               | 50                                       |
+| Objective            | Class-weighted categorical cross-entropy |
+| Checkpoint selection | Highest validation accuracy              |
 
 A custom callback records macro precision, macro recall, and macro F1 at each epoch. These metrics give each class equal weight and complement overall accuracy.
 
@@ -94,7 +95,7 @@ A custom callback records macro precision, macro recall, and macro F1 at each ep
 
 The notebook includes two approaches for inspecting model behavior:
 
-- **Stochastic segmentation sampling:** repeated forward passes calculate mean probability maps and pixel-wise prediction variance. Saved examples display mean predictions alongside ground-truth masks and prediction errors.
+- **Stochastic segmentation sampling:** 20 forward passes calculate mean probability maps and pixel-wise prediction variance. Saved examples display mean predictions alongside ground-truth masks and prediction errors; the variance is calculated but is not displayed in these example panels.
 - **Grad-CAM:** a gradient-based visualization uses ResNet-50’s final convolutional block to generate a class-specific heatmap and image overlay.
 
 These analyses provide exploratory views of individual predictions. Implementation context accompanies the examples in the notebook.
@@ -103,14 +104,14 @@ These analyses provide exploratory views of individual predictions. Implementati
 
 ### Classification
 
-The highest validation accuracy was recorded at **epoch 28** on **195 validation images**.
+The highest validation accuracy was recorded at **epoch 27** on **195 validation images**.
 
-| Metric | Value |
-|---|---:|
-| **Validation accuracy** | **84.10%** |
-| Macro precision | 0.8309 |
-| Macro recall | 0.8379 |
-| **Macro F1** | **0.8296** |
+| Metric                  |      Value |
+|-------------------------|-----------:|
+| **Validation accuracy** | **83.08%** |
+| Macro precision         |     0.8152 |
+| Macro recall            |     0.8503 |
+| **Macro F1**            | **0.8250** |
 
 All classification metrics above refer to the same epoch.
 
@@ -118,11 +119,13 @@ All classification metrics above refer to the same epoch.
 
 The final-epoch U-Net evaluation recorded:
 
-| Metric | Value |
-|---|---:|
-| **Validation soft Dice** | **0.6817** |
-| Validation pixel accuracy | 96.22% |
-| Validation combined loss | 0.2465 |
+| Metric                    |      Value |
+|---------------------------|-----------:|
+| **Validation soft Dice**  | **0.6979** |
+| Validation pixel accuracy |     95.46% |
+| Validation combined loss  |     0.2684 |
+
+The highest validation soft Dice observed during training was **0.7080 at epoch 38**. The final-epoch results above are from the model after 50 epochs; the segmentation workflow does not restore a checkpoint selected by validation Dice.
 
 Soft Dice measures overlap using continuous prediction probabilities aggregated within evaluation batches. Pixel accuracy includes background pixels and is reported as a complementary measure.
 
@@ -140,22 +143,22 @@ The [notebook](notebooks/BUSI_CAD.ipynb) contains the implementation, training h
 
 The original execution workflow uses **Google Colab** and the Kaggle API. To run it:
 
-1. Open the notebook in a compatible Python notebook environment.
-2. Obtain the dataset through the linked Kaggle source.
-3. If using the included Colab download cell, provide your own `kaggle.json` credentials.
-4. Confirm that `Dataset_BUSI_with_GT` contains the `benign`, `malignant`, and `normal` directories.
-5. Run the cells in order; a GPU is recommended for training.
+1.  Open the notebook in a compatible Python notebook environment.
+2.  Obtain the dataset through the linked Kaggle source.
+3.  If using the included Colab download cell, provide your own `kaggle.json` credentials.
+4.  Confirm that `Dataset_BUSI_with_GT` contains the `benign`, `malignant`, and `normal` directories.
+5.  Run the cells in order; a GPU is recommended for training.
 
 Kaggle credentials should remain outside the repository.
 
 ## Repository structure
 
-| Path | Contents |
-|---|---|
+| Path                                                   | Contents                                          |
+|--------------------------------------------------------|---------------------------------------------------|
 | [`notebooks/BUSI_CAD.ipynb`](notebooks/BUSI_CAD.ipynb) | Modeling workflows, evaluation, and saved outputs |
-| `README.md` | Project overview and results |
-| `.gitignore` | Exclusions for temporary Python files |
-| `assets/` | Selected notebook figures used in this README |
+| `README.md`                                            | Project overview and results                      |
+| `.gitignore`                                           | Exclusions for temporary Python files             |
+| `assets/`                                              | Selected notebook figures used in this README     |
 
 ## Tools
 
